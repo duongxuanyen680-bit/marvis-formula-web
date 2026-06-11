@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marvis 公式转写器</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        packages: {'[+]': ['ams', 'newcommand', 'mathtools']}
+      },
+      loader: {load: ['[tex]/ams', '[tex]/newcommand', '[tex]/mathtools']},
+      options: {skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']}
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Marvis 数学公式修复</p>
+        <h1>把 AI 回答里的公式源码变成能看懂的数学表达</h1>
+        <p class="intro">复制 Marvis 里显示异常的回答，粘贴到下面。页面会自动识别常见 LaTeX 公式，生成正常渲染版和可复制的符号文本版。</p>
+      </div>
+      <div class="status-pill" id="mathjaxStatus">公式引擎加载中</div>
+    </section>
+
+    <section class="workspace">
+      <div class="editor-panel">
+        <div class="panel-header">
+          <h2>粘贴 Marvis 回答</h2>
+          <button class="secondary" id="sampleBtn" type="button">填入示例</button>
+        </div>
+        <textarea id="sourceText" spellcheck="false" placeholder="例如：二次方程的解为 \frac{-b \pm \sqrt{b^2-4ac}}{2a}。"></textarea>
+        <div class="actions">
+          <button id="renderBtn" type="button">转换公式</button>
+          <button class="secondary" id="clearBtn" type="button">清空</button>
+        </div>
+      </div>
+
+      <div class="result-panel">
+        <div class="tabs" role="tablist" aria-label="输出类型">
+          <button class="tab active" type="button" data-tab="rendered">渲染版</button>
+          <button class="tab" type="button" data-tab="plain">符号文本版</button>
+          <button class="tab" type="button" data-tab="source">处理后源码</button>
+        </div>
+
+        <section class="result active" id="renderedPanel" aria-live="polite">
+          <div id="renderedOutput" class="rendered-output empty">转换后会在这里显示正常公式。</div>
+        </section>
+
+        <section class="result" id="plainPanel">
+          <div class="copy-row">
+            <h2>可复制文本</h2>
+            <button class="secondary" id="copyPlainBtn" type="button">复制文本</button>
+          </div>
+          <pre id="plainOutput" class="text-output empty">这里会显示更接近普通文本的公式。</pre>
+        </section>
+
+        <section class="result" id="sourcePanel">
+          <div class="copy-row">
+            <h2>给公式引擎的内容</h2>
+            <button class="secondary" id="copySourceBtn" type="button">复制源码</button>
+          </div>
+          <pre id="normalizedOutput" class="text-output empty">这里会显示加好公式分隔符的内容。</pre>
+        </section>
+      </div>
+    </section>
+
+    <section class="tips">
+      <h2>适合处理的问题</h2>
+      <div class="tip-grid">
+        <div>
+          <strong>公式显示成代码</strong>
+          <p>例如 <code>\frac</code>、<code>\sqrt</code>、<code>\alpha</code> 没有被渲染。</p>
+        </div>
+        <div>
+          <strong>Markdown 代码块包住公式</strong>
+          <p>例如公式被放在 <code>```latex</code> 里面，页面会自动取出渲染。</p>
+        </div>
+        <div>
+          <strong>想要普通文本版</strong>
+          <p>会尽量把希腊字母、上下标、根号、分式转成更容易读的符号。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

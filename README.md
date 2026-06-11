@@ -1,0 +1,31 @@
+# Marvis 公式转写器
+
+一个给非技术用户使用的静态网页：把 Marvis 等 AI 桌面端里显示成源码的数学公式，重新渲染成可读公式，并提供普通符号文本版。
+
+## 使用方式
+
+1. 打开 `index.html`。
+2. 从 Marvis 复制显示异常的回答。
+3. 粘贴到输入框。
+4. 点击“转换公式”。
+
+## 能处理的内容
+
+- `\frac{a}{b}`、`\sqrt{x}`、`\sum`、`\int` 等常见 LaTeX 公式。
+- 被 Markdown 代码块包住的公式，例如 ` ```latex ... ``` `。
+- 常见希腊字母和数学符号，例如 `\alpha`、`\beta`、`\leq`、`\infty`。
+
+## 部署到 GitHub Pages
+
+这是纯静态网页，不需要后端。
+
+1. 在 GitHub 新建仓库，例如 `marvis-formula-web`。
+2. 上传本文件夹里的 `index.html`、`styles.css`、`app.js`、`README.md`。
+3. 进入仓库 Settings -> Pages。
+4. Source 选择 `Deploy from a branch`。
+5. Branch 选择 `main` 和 `/root`。
+6. 保存后等待 GitHub Pages 给出网址。
+
+## 注意
+
+网页使用在线 MathJax 渲染公式，所以浏览器需要能访问 `cdn.jsdelivr.net`。如果要做完全离线版，可以把 MathJax 依赖下载到本仓库并改成本地引用。

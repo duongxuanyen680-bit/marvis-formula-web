@@ -1,0 +1,7 @@
+Marvis 里经常会把公式显示成源码，例如：
+
+```latex
+x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+```
+
+还有行内符号：当 \alpha_1 \leq \beta^2 时，\sum_{i=1}^{n} i = \frac{n(n+1)}{2}。
