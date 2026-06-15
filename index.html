@@ -11,32 +11,57 @@
         inlineMath: [['$', '$'], ['\\(', '\\)']],
         displayMath: [['$$', '$$'], ['\\[', '\\]']],
         processEscapes: true,
-        packages: {'[+]': ['ams', 'newcommand', 'mathtools']}
+        processEnvironments: true,
+        packages: {'[+]': ['ams', 'newcommand', 'mathtools', 'textmacros']}
       },
-      loader: {load: ['[tex]/ams', '[tex]/newcommand', '[tex]/mathtools']},
+      loader: {load: ['[tex]/ams', '[tex]/newcommand', '[tex]/mathtools', '[tex]/textmacros']},
+      chtml: {displayAlign: 'left', linebreaks: {automatic: true, width: 'container'}},
       options: {skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']}
     };
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
   <main class="app-shell">
     <section class="hero">
-      <div>
+      <div class="hero-copy">
         <p class="eyebrow">Marvis 数学公式修复</p>
-        <h1>把 AI 回答里的公式源码变成能看懂的数学表达</h1>
-        <p class="intro">复制 Marvis 里显示异常的回答，粘贴到下面。页面会自动识别常见 LaTeX 公式，生成正常渲染版和可复制的符号文本版。</p>
+        <h1>把 AI 回答里的裸公式、代码块和截图转成可读数学表达</h1>
+        <p class="intro">粘贴 Marvis 的回答，或上传公式截图。页面会自动修复常见 LaTeX 源码问题，给出渲染版、符号文本版和失败诊断。</p>
       </div>
-      <div class="status-pill" id="mathjaxStatus">公式引擎加载中</div>
+      <div class="status-stack">
+        <div class="status-pill" id="mathjaxStatus">公式引擎加载中</div>
+        <div class="status-pill muted" id="ocrStatus">截图识别待命</div>
+      </div>
     </section>
 
     <section class="workspace">
       <div class="editor-panel">
         <div class="panel-header">
-          <h2>粘贴 Marvis 回答</h2>
-          <button class="secondary" id="sampleBtn" type="button">填入示例</button>
+          <div>
+            <h2>输入内容</h2>
+            <p>支持普通回答、LaTeX 代码块、缺少反斜杠的裸公式。</p>
+          </div>
+          <button class="secondary" id="sampleBtn" type="button">填入压力测试</button>
         </div>
-        <textarea id="sourceText" spellcheck="false" placeholder="例如：二次方程的解为 \frac{-b \pm \sqrt{b^2-4ac}}{2a}。"></textarea>
+
+        <textarea id="sourceText" spellcheck="false" placeholder="把 Marvis 回答粘贴到这里。例如：frac{-b pm sqrt{b^2-4ac}}{2a}，或 ```latex ... ```"></textarea>
+
+        <div class="drop-zone" id="dropZone">
+          <input id="imageInput" type="file" accept="image/*">
+          <div>
+            <strong>截图识别</strong>
+            <span>点击选择图片，或把截图文件拖到这里。适合“截图里是公式源码”的情况。</span>
+          </div>
+        </div>
+
+        <div class="options">
+          <label><input id="repairSlash" type="checkbox" checked> 修复缺失反斜杠</label>
+          <label><input id="wrapBare" type="checkbox" checked> 裸公式自动渲染</label>
+          <label><input id="fallbackPlain" type="checkbox" checked> 渲染失败时显示符号文本</label>
+        </div>
+
         <div class="actions">
           <button id="renderBtn" type="button">转换公式</button>
           <button class="secondary" id="clearBtn" type="button">清空</button>
@@ -48,14 +73,20 @@
           <button class="tab active" type="button" data-tab="rendered">渲染版</button>
           <button class="tab" type="button" data-tab="plain">符号文本版</button>
           <button class="tab" type="button" data-tab="source">处理后源码</button>
+          <button class="tab" type="button" data-tab="diagnostics">诊断</button>
         </div>
 
         <section class="result active" id="renderedPanel" aria-live="polite">
+          <div class="result-toolbar">
+            <h2>正常阅读版</h2>
+            <button class="secondary" id="copyRenderedBtn" type="button">复制渲染源码</button>
+          </div>
           <div id="renderedOutput" class="rendered-output empty">转换后会在这里显示正常公式。</div>
+          <div id="renderFallback" class="fallback-box hidden"></div>
         </section>
 
         <section class="result" id="plainPanel">
-          <div class="copy-row">
+          <div class="result-toolbar">
             <h2>可复制文本</h2>
             <button class="secondary" id="copyPlainBtn" type="button">复制文本</button>
           </div>
@@ -63,29 +94,40 @@
         </section>
 
         <section class="result" id="sourcePanel">
-          <div class="copy-row">
+          <div class="result-toolbar">
             <h2>给公式引擎的内容</h2>
             <button class="secondary" id="copySourceBtn" type="button">复制源码</button>
           </div>
           <pre id="normalizedOutput" class="text-output empty">这里会显示加好公式分隔符的内容。</pre>
         </section>
+
+        <section class="result" id="diagnosticsPanel">
+          <div class="result-toolbar">
+            <h2>处理记录</h2>
+            <button class="secondary" id="copyDiagnosticsBtn" type="button">复制诊断</button>
+          </div>
+          <pre id="diagnosticsOutput" class="text-output empty">这里会显示自动修复了哪些问题。</pre>
+        </section>
       </div>
     </section>
 
     <section class="tips">
-      <h2>适合处理的问题</h2>
+      <div>
+        <h2>这次重点增强</h2>
+        <p>长公式不会撑破结果框；裸代码会先修成 LaTeX；渲染失败会给出文本兜底；截图会先 OCR 再进入同一套转换流程。</p>
+      </div>
       <div class="tip-grid">
         <div>
-          <strong>公式显示成代码</strong>
-          <p>例如 <code>\frac</code>、<code>\sqrt</code>、<code>\alpha</code> 没有被渲染。</p>
+          <strong>裸公式</strong>
+          <p><code>frac{a}{b}</code>、<code>sqrt{x}</code>、<code>alpha_1</code> 会尝试补成 LaTeX。</p>
         </div>
         <div>
-          <strong>Markdown 代码块包住公式</strong>
-          <p>例如公式被放在 <code>```latex</code> 里面，页面会自动取出渲染。</p>
+          <strong>渲染失败</strong>
+          <p>错误不会只留空白，会显示可读文本和诊断，方便继续复制。</p>
         </div>
         <div>
-          <strong>想要普通文本版</strong>
-          <p>会尽量把希腊字母、上下标、根号、分式转成更容易读的符号。</p>
+          <strong>截图输入</strong>
+          <p>适合识别截图里的公式源码。手写公式或复杂排版图片仍可能需要人工修正。</p>
         </div>
       </div>
     </section>

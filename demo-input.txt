@@ -1,7 +1,10 @@
-Marvis 里经常会把公式显示成源码，例如：
+Marvis 里经常会把公式显示成源码或裸代码，例如：
 
-```latex
-x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+```
+x = frac{-b pm sqrt{b^2 - 4ac}}{2a}
 ```
 
-还有行内符号：当 \alpha_1 \leq \beta^2 时，\sum_{i=1}^{n} i = \frac{n(n+1)}{2}。
+还有行内符号：当 alpha_1 leq beta^2 时，sum_{i=1}^{n} i = frac{n(n+1)}{2}。
+
+长公式测试：
+\frac{\partial}{\partial x}\left(\sum_{i=1}^{n}\frac{x_i^2 + \alpha_i\beta_i + \sqrt{x_i^2+1}}{1 + e^{-x_i}}\right)=\int_{0}^{\infty}\frac{t^{a-1}}{1+t}\,dt
